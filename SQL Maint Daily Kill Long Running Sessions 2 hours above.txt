@@ -1,0 +1,38 @@
+-- kill the sessions  only running morethan 12 hours on databases only and not in killed (kill/rollback) or rollback state
+-- Must be running morthan 12 hours
+-- must not in rollback
+-- must not in kill/ rollback (already killed)
+-- must be session on any database not system process sessions
+-- must session not runn by system users  'sa','rdsa','NT AUTHORITY\SYSTEM','NT AUTHORITY\NETWORK SERVICE'
+
+DECLARE @cmdKill VARCHAR(50)
+ 
+DECLARE killCursor CURSOR FOR
+SELECT  'KILL ' + Convert(VARCHAR(5),sp.spid)  FROM sys.dm_exec_sessions AS es
+INNER JOIN sys.sysprocesses AS sp ON es.session_id = sp.spid
+inner join sys.databases dbs on dbs.database_id=es.database_id
+CROSS APPLY sys.dm_exec_sql_text(sql_handle)
+where --text like '%insert into gl_trans%' and 
+es.session_id<>@@SPID
+and es.login_name not in ('sa','rdsa','NT AUTHORITY\SYSTEM','NT AUTHORITY\NETWORK SERVICE')
+ And es.login_name in ('FPAManagement','MillanJE')
+
+and datediff(hour, last_request_start_time,getdate())>=2
+--and dbs.name not in ('master','msdb','model','rdsadmin')
+and  es.session_id not in (select r.session_id
+--, percent_complete , last_wait_type , wait_resource, wait_time, wait_type
+from sys.dm_exec_requests r  where r.status in ('kill\rollback', 'rollback')
+)
+--and es.status <> 'running'
+
+OPEN killCursor
+FETCH killCursor INTO @cmdKill
+ 
+WHILE 0 = @@fetch_status
+BEGIN
+EXECUTE (@cmdKill) 
+FETCH killCursor INTO @cmdKill
+END
+ 
+CLOSE killCursor
+DEALLOCATE killCursor

@@ -1,0 +1,43 @@
+USE msdb;
+GO
+
+WITH BackupStatus AS (
+    SELECT
+        bs.database_name,
+        bs.backup_start_date,
+        bs.backup_finish_date,
+        CASE 
+            WHEN bs.type = 'D' THEN 'Full'
+            WHEN bs.type = 'I' THEN 'Differential'
+            WHEN bs.type = 'L' THEN 'Log'
+            ELSE 'Unknown'
+        END AS backup_type,
+        bs.server_name,
+        bs.user_name,
+        CASE
+            WHEN bs.backup_finish_date IS NULL THEN 'Running'
+            WHEN bs.backup_finish_date IS NOT NULL AND bs.backup_finish_date > bs.backup_start_date THEN 'Succeeded'
+            ELSE 'Failed'
+        END AS backup_status,
+        bmf.physical_device_name
+    FROM
+        backupset bs
+    LEFT JOIN 
+        backupmediafamily bmf ON bs.media_set_id = bmf.media_set_id
+    WHERE
+        bs.database_name = 'DB NAME'  -- Replace with the name of your database
+)
+SELECT 
+    database_name,
+    backup_type,
+    backup_start_date,
+    backup_finish_date,
+    backup_status,
+    server_name,
+    user_name,
+    physical_device_name
+FROM 
+    BackupStatus
+ORDER BY 
+    backup_start_date DESC;
+GO

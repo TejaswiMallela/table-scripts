@@ -1,0 +1,12 @@
+-- Locks counters
+SELECT 
+    object_name,
+    counter_name,
+    instance_name,
+    cntr_value AS counter_value
+FROM 
+    sys.dm_os_performance_counters
+WHERE 
+    object_name = 'SQLServer:Locks' 
+    AND counter_name IN ('Lock Waits/sec', 'Average Wait Time (ms)')
+    AND instance_name = '_Total';

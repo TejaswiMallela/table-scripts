@@ -1,0 +1,16 @@
+USE msdb;
+GO
+
+SELECT 
+    d.name AS DatabaseName,
+    MAX(rh.restore_date) AS LastRestoreDate
+FROM 
+    msdb.dbo.restorehistory rh
+INNER JOIN 
+    msdb.dbo.backupset bs ON rh.backup_set_id = bs.backup_set_id
+INNER JOIN 
+    master.sys.databases d ON d.name = bs.database_name
+GROUP BY 
+    d.name
+ORDER BY 
+    d.name;

@@ -1,0 +1,26 @@
+--to add columns in existing table
+
+
+USE datawarehousedb;
+GO
+
+ALTER TABLE dbo.Call_Type
+ADD column name VARCHAR(50) NULL; -----we need to ask to requestor about num depend up on the column (Employee id/pnone num/id/firstname/last name)
+
+--------------------------------
+
+--to check whether column added or not
+
+EXEC sp_columns 'dbo.Call_Type';
+
+
+----to check addded column only exist or not
+
+SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'Call_Type' AND COLUMN_NAME = 'DNIS';
+
+
+
+
+

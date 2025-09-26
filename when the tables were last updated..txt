@@ -1,0 +1,17 @@
+Exec usp_CreateResidentCustomer @ResidentID='9000000000019661405',@CustID='8G78YL', @LastName='GUTIERREZ',@FirstName='EMILY',@ServiceAddress1='477 VAN KIRK ST', @ServiceAddress2='',@ServiceCity='PHILADELPHIA',@ServiceState='PA',@ServiceZip='19120',@MailAddress1='477 VAN KIRK ST',@MailAddress2='', @MailCity='PHILADELPHIA',@MailState='PA',@MailZip='19120',@NetworkID='LARRUBC',@PartyType='PERSON', @PartyID=18401035, @PartyName=''
+
+
+---------------we will get dat when sql server starts once reboot or restart the data will disappear
+
+---To check when sql server starts from that time to till we will get dat.
+
+
+SELECT sqlserver_start_time  
+FROM sys.dm_os_sys_info;
+
+--Alternative for Persistent Tracking
+--If you need long-term tracking of updates, consider:
+
+--Database Auditing
+--Change Data Capture (CDC)
+--Change Tracking

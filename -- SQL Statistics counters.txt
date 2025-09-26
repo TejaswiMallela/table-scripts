@@ -1,0 +1,11 @@
+-- SQL Statistics counters
+SELECT 
+    object_name,
+    counter_name,
+    instance_name,
+    cntr_value AS counter_value
+FROM 
+    sys.dm_os_performance_counters
+WHERE 
+    object_name = 'SQLServer:SQL Statistics' 
+    AND counter_name IN ('Batch Requests/sec', 'SQL Compilations/sec', 'SQL Re-Compilations/sec');

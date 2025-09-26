@@ -1,0 +1,10 @@
+SELECT
+    objtype AS [CacheType],
+    count(*) AS [Total Plans],
+    sum(cast(size_in_bytes AS bigint)) / 1024 / 1024 AS [Total Size (MB)]
+FROM
+    sys.dm_exec_cached_plans
+GROUP BY
+    objtype
+ORDER BY
+    [Total Size (MB)] DESC;

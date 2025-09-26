@@ -1,0 +1,20 @@
+SELECT  [Memory_usedby_Sqlserver_MB] = ( physical_memory_in_use_kb / 1024 ) ,
+       [Memory_utilization_percentage] = memory_utilization_percentage
+FROM    sys.dm_os_process_memory;
+GO
+select DatabaseName,sum(BufferPoolMB) BufferPoolMB from (
+SELECT     CASE          WHEN database_id = 32767 THEN 'ResourceDB'         ELSE DB_NAME(database_id)     END AS DatabaseName,
+   page_type,
+   COUNT(*) * 8 / 1024 AS BufferPoolMB
+FROM      sys.dm_os_buffer_descriptors
+GROUP BY      database_id,      page_type
+--ORDER BY      BufferPoolMB DESC;
+)x
+group by DatabaseName
+--ORDER BY      BufferPoolMB DESC;
+go
+ 
+SELECT     type,    (pages_kb / 1024) AS MemoryMB
+FROM      sys.dm_os_memory_clerks
+ORDER BY      MemoryMB DESC;
+go

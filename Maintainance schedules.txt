@@ -1,0 +1,5 @@
+Sql maint daily index job ----daily 4.10 am except Friday,saturday.
+SQL Maint Weekly Database integrity Check ---Every sunday 5 AM
+Sql maint Weekly  --- index jobEvery Saturday 4 AM
+
+SQL Maint Daily Kill Long Running Sessions 2 hours above---Occurs every day every 3 hour(s) between 7:00:00 AM and 11:59:59 PM. Schedule will be used starting on 4/30/2024.

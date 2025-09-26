@@ -1,0 +1,15 @@
+-- Comprehensive performance counter query
+SELECT 
+    object_name,
+    counter_name,
+    instance_name,
+    cntr_value AS counter_value
+FROM 
+    sys.dm_os_performance_counters
+WHERE 
+    (object_name = 'SQLServer:Buffer Manager' AND counter_name IN ('Page life expectancy', 'Buffer cache hit ratio'))
+    OR (object_name = 'SQLServer:Memory Manager' AND counter_name IN ('Total Server Memory (KB)', 'Target Server Memory (KB)'))
+    OR (object_name = 'SQLServer:SQL Statistics' AND counter_name IN ('Batch Requests/sec', 'SQL Compilations/sec', 'SQL Re-Compilations/sec'))
+    OR (object_name = 'SQLServer:Locks' AND counter_name IN ('Lock Waits/sec', 'Average Wait Time (ms)') AND instance_name = '_Total')
+ORDER BY 
+    object_name, counter_name, instance_name;

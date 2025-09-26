@@ -1,0 +1,11 @@
+-- Buffer Manager counters
+SELECT 
+    object_name,
+    counter_name,
+    instance_name,
+    cntr_value AS counter_value
+FROM 
+    sys.dm_os_performance_counters
+WHERE 
+    object_name = 'SQLServer:Buffer Manager' 
+    AND counter_name IN ('Page life expectancy', 'Buffer cache hit ratio');

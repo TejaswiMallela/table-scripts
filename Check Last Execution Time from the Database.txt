@@ -1,0 +1,15 @@
+
+
+
+------Check Last Execution Time from the Database (If Applicable):
+
+SELECT TOP 5 * FROM YourTargetTable ORDER BY InsertedDateTimeColumn DESC; --This will confirm if new records are being inserted.
+
+
+
+------------Modify the Query with the Correct Column Name
+
+SELECT TOP 5 * FROM [dbo].[_airbyte_raw_CONTACT]  
+ORDER BY CorrectColumnName DESC;
+
+

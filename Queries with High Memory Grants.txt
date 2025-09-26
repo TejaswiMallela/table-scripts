@@ -1,0 +1,16 @@
+ Queries with High Memory Grants
+
+SELECT
+    mg.session_id,
+    mg.request_id,
+    mg.granted_memory_kb,
+    mg.used_memory_kb,
+    mg.request_time,
+    mg.grant_time,
+    st.text AS sql_text
+FROM
+    sys.dm_exec_query_memory_grants AS mg
+CROSS APPLY
+    sys.dm_exec_sql_text(mg.sql_handle) AS st
+ORDER BY
+    mg.granted_memory_kb DESC;

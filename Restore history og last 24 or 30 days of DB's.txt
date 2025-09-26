@@ -1,0 +1,30 @@
+USE msdb;
+GO
+
+SELECT 
+    rh.destination_database_name AS DatabaseName,
+    rh.user_name AS RestoredBy,
+    rh.restore_date AS RestoreDate,
+    CASE rh.restore_type 
+        WHEN 'D' THEN 'Database'
+        WHEN 'F' THEN 'File'
+        WHEN 'G' THEN 'Filegroup'
+        WHEN 'I' THEN 'Differential'
+        WHEN 'L' THEN 'Log'
+        WHEN 'V' THEN 'Verifyonly'
+        ELSE 'Unknown'
+    END AS RestoreType,
+    bs.backup_finish_date AS BackupDate,
+    bs.database_name AS SourceDatabaseName,
+    bs.server_name AS BackupServer,
+    bmf.physical_device_name AS BackupFileName
+FROM 
+    msdb.dbo.restorehistory rh
+INNER JOIN 
+    msdb.dbo.backupset bs ON rh.backup_set_id = bs.backup_set_id
+INNER JOIN 
+    msdb.dbo.backupmediafamily bmf ON bs.media_set_id = bmf.media_set_id
+WHERE 
+    rh.restore_date >= DATEADD(HOUR, -24, GETDATE())  -- Filter for the last 24 hours  ----    rh.restore_date >= DATEADD(DAY, -30, GETDATE())  -- Filter for the last 30 days
+ORDER BY 
+    rh.restore_date DESC;

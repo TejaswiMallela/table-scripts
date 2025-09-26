@@ -1,0 +1,16 @@
+SELECT 
+    r.session_id,
+    r.command,
+    r.status,
+    r.percent_complete AS CompletionPercentage,
+    r.start_time,
+    r.estimated_completion_time / 1000 AS EstimatedCompletionTime_Seconds,
+    r.total_elapsed_time / 1000 AS ElapsedTime_Seconds,
+    r.wait_type,
+    r.wait_time / 1000 AS WaitTime_Seconds,
+    r.last_wait_type,
+    r.wait_resource
+FROM 
+    sys.dm_exec_requests r
+WHERE 
+    r.command IN ('BACKUP DATABASE', 'BACKUP LOG', 'RESTORE DATABASE', 'RESTORE LOG');

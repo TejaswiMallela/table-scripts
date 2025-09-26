@@ -1,0 +1,20 @@
+SELECT
+    s.Name AS SchemaName,
+    t.Name AS TableName,
+    SUM(p.rows) AS RowCounts,
+    CAST(ROUND((SUM(a.total_pages) * 8) / 1024.00, 2) AS NUMERIC(36, 2)) AS TotalSpaceMB
+FROM
+    sys.tables t
+INNER JOIN
+    sys.partitions p ON t.object_id = p.object_id
+INNER JOIN
+    sys.schemas s ON t.schema_id = s.schema_id
+INNER JOIN
+    sys.allocation_units a ON p.partition_id = a.container_id
+WHERE
+    p.index_id IN (0, 1) -- 0 = Heap, 1 = Clustered Index
+GROUP BY
+    s.Name,
+    t.Name
+ORDER BY
+    TotalSpaceMB DESC;
