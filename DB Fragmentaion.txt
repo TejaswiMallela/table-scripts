@@ -1,0 +1,53 @@
+DECLARE @DatabaseName NVARCHAR(255)
+DECLARE @SQL NVARCHAR(MAX)
+
+CREATE TABLE #FragmentationInfo (
+    DatabaseName NVARCHAR(255),
+    SchemaName NVARCHAR(255),
+    TableName NVARCHAR(255),
+    IndexName NVARCHAR(255),
+    FragmentationPercentage FLOAT
+)
+
+DECLARE DatabaseCursor CURSOR FOR
+    SELECT name
+    FROM sys.databases
+    WHERE state_desc = 'ONLINE' AND database_id > 4 -- Exclude system databases
+
+OPEN DatabaseCursor
+
+FETCH NEXT FROM DatabaseCursor INTO @DatabaseName
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @SQL = '
+        USE [' + @DatabaseName + '];
+
+        INSERT INTO #FragmentationInfo (
+            DatabaseName,
+            SchemaName,
+            TableName,
+            IndexName,
+            FragmentationPercentage
+        )
+        SELECT 
+            DB_NAME() AS DatabaseName,
+            OBJECT_SCHEMA_NAME(ps.object_id) AS SchemaName,
+            OBJECT_NAME(ps.object_id) AS TableName,
+            i.name AS IndexName,
+            ps.avg_fragmentation_in_percent AS FragmentationPercentage
+        FROM sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL , ''DETAILED'') ps
+        INNER JOIN sys.indexes i ON ps.object_id = i.object_id AND ps.index_id = i.index_id
+        WHERE ps.avg_fragmentation_in_percent > 10 -- You can adjust this threshold
+    '
+    EXEC sp_executesql @SQL
+
+    FETCH NEXT FROM DatabaseCursor INTO @DatabaseName
+END
+
+CLOSE DatabaseCursor
+DEALLOCATE DatabaseCursor
+
+SELECT * FROM #FragmentationInfo
+
+DROP TABLE #FragmentationInfo

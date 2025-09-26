@@ -1,0 +1,40 @@
+SELECT
+    migs.avg_total_user_cost * (migs.avg_user_impact / 100.0) * (migs.user_seeks + migs.user_scans) AS ImprovementMeasure,
+    DB_NAME() AS DatabaseName,
+    mid.statement AS TableName,
+    'CREATE INDEX [IX_' + CONVERT(varchar, mig.index_group_handle) + '_' + LEFT(phy.name, 32) + ']' + 
+    ' ON ' + mid.statement + ' (' + ISNULL(mid.equality_columns, '') +
+    CASE WHEN mid.equality_columns IS NOT NULL AND mid.inequality_columns IS NOT NULL THEN ',' ELSE '' END +
+    ISNULL(mid.inequality_columns, '') + ')' +
+    ISNULL(' INCLUDE (' + mid.included_columns + ')', '') AS CreateIndexStatement,
+    migs.avg_total_user_cost,
+    migs.avg_user_impact,
+    migs.user_seeks,
+    migs.user_scans,
+    mid.equality_columns,
+    mid.inequality_columns,
+    mid.included_columns
+FROM
+    sys.dm_db_missing_index_groups mig
+INNER JOIN
+    sys.dm_db_missing_index_group_stats migs ON mig.index_group_handle = migs.group_handle
+INNER JOIN
+    sys.dm_db_missing_index_details mid ON mig.index_handle = mid.index_handle
+CROSS APPLY (
+    SELECT TOP 1
+        c.name
+    FROM
+        sys.dm_db_index_usage_stats ius
+    INNER JOIN
+        sys.indexes idx ON ius.object_id = idx.object_id AND ius.index_id = idx.index_id
+    INNER JOIN
+        sys.columns c ON idx.object_id = c.object_id
+    WHERE
+        mid.object_id = ius.object_id
+    ORDER BY
+        ius.user_seeks + ius.user_scans DESC
+) AS phy(name)
+WHERE
+    mid.database_id = DB_ID()
+ORDER BY
+    ImprovementMeasure DESC;

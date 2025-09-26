@@ -1,0 +1,28 @@
+;WITH cte AS (
+    SELECT TOP(20)
+        t.text AS [Complete Query Text],
+        db_name(t.dbid) AS [Database Name],
+        qs.execution_count AS [Execution Count],
+        (qs.total_logical_reads * 8 / 1024.0) AS [Total Logical Reads (MB)],
+        (qs.total_logical_reads / qs.execution_count * 8 / 1024.0) AS [Avg Logical Reads (MB)],
+        (qs.total_worker_time / 1000.0) AS [Total Worker Time (ms)],
+        (qs.total_worker_time / qs.execution_count / 1000.0) AS [Avg Worker Time (ms)],
+        (qs.total_elapsed_time / 1000.0) AS [Total Elapsed Time (ms)],
+        (qs.total_elapsed_time / qs.execution_count / 1000.0) AS [Avg Elapsed Time (ms)],
+        qs.last_rows AS [Last Rows],
+        qs.total_rows AS [Total Rows],
+        qs.creation_time AS [Creation Time],
+        qs.plan_handle
+    FROM sys.dm_exec_query_stats AS qs WITH (NOLOCK)
+    CROSS APPLY sys.dm_exec_sql_text(qs.plan_handle) AS t
+    WHERE db_name(t.dbid) NOT IN ('rdsadmin', 'master', 'model') --- if we dont want specific time remove this whercondition
+    AND qs.creation_time BETWEEN '2024-05-12 00:00:00' AND '2024-05-17 23:59:59'
+    ORDER BY [Avg Worker Time (ms)] DESC -- High CPU queries
+)
+SELECT 
+    c.*,
+    qp.query_plan AS [Query Plan]
+FROM 
+    cte c 
+    CROSS APPLY sys.dm_exec_query_plan(c.plan_handle) AS qp
+OPTION (RECOMPILE);
